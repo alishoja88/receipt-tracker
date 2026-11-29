@@ -180,8 +180,8 @@ export class ReceiptProcessingService {
       receipt.receiptDate = receiptDate;
       receipt.category = receiptCategory;
       receipt.paymentMethod = paymentMethod;
-      receipt.subtotal = categoryReceipt.subtotal || null;
-      receipt.tax = categoryReceipt.tax || null;
+      receipt.subtotal = categoryReceipt.subtotal ?? null;
+      receipt.tax = categoryReceipt.tax ?? null;
       receipt.total = categoryReceipt.total;
       receipt.status = needsReview ? ReceiptStatus.NEEDS_REVIEW : ReceiptStatus.COMPLETED;
       receipt.needsReview = needsReview;

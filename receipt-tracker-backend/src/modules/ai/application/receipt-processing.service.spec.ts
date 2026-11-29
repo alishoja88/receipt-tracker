@@ -173,6 +173,50 @@ describe('ReceiptProcessingService', () => {
 
       expect(receiptsRepository.create).toHaveBeenCalled();
     });
+
+    const processWithCategoryReceipt = async (categoryReceipt: Record<string, unknown>) => {
+      (ocrService.isValidImageFormat as jest.Mock).mockReturnValue(true);
+      (ocrService.extractText as jest.Mock).mockResolvedValue(mockOcrResult);
+      (llmService.parseReceiptText as jest.Mock).mockResolvedValue({
+        ...mockParsedReceipt,
+        categoryReceipts: [categoryReceipt],
+      });
+      (receiptsRepository.findDuplicate as jest.Mock).mockResolvedValue(null);
+      const create = jest.fn<Promise<Receipt>, [Receipt]>().mockResolvedValue(mockReceipt);
+      (receiptsRepository.create as jest.Mock).mockImplementation(create);
+
+      await service.processReceiptImage(mockImageBuffer, mockMimetype, 'user-id');
+
+      return create.mock.calls[0][0];
+    };
+
+    it('should keep a subtotal and tax of 0 instead of converting them to null', async () => {
+      const receipt = await processWithCategoryReceipt({
+        category: 'GROCERY',
+        subtotal: 12.4,
+        tax: 0,
+        total: 12.4,
+      });
+
+      expect(receipt.subtotal).toBe(12.4);
+      expect(receipt.tax).toBe(0);
+
+      (receiptsRepository.create as jest.Mock).mockClear();
+      const zeroSubtotal = await processWithCategoryReceipt({
+        category: 'GROCERY',
+        subtotal: 0,
+        tax: 0,
+        total: 0,
+      });
+      expect(zeroSubtotal.subtotal).toBe(0);
+    });
+
+    it('should set subtotal and tax to null when the LLM does not return them', async () => {
+      const receipt = await processWithCategoryReceipt({ category: 'GROCERY', total: 12.4 });
+
+      expect(receipt.subtotal).toBeNull();
+      expect(receipt.tax).toBeNull();
+    });
   });
 
   describe('isAvailable', () => {
