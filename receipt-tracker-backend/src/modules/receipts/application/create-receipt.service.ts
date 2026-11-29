@@ -20,8 +20,8 @@ export class CreateReceiptService {
     receipt.userId = userId;
     receipt.storeName = dto.storeName;
     receipt.receiptDate = parseLocalDate(dto.receiptDate);
-    receipt.subtotal = dto.subtotal || null;
-    receipt.tax = dto.tax || null;
+    receipt.subtotal = dto.subtotal ?? null;
+    receipt.tax = dto.tax ?? null;
     receipt.total = dto.total;
     receipt.status = ReceiptStatus.COMPLETED;
     receipt.needsReview = false;
@@ -35,11 +35,7 @@ export class CreateReceiptService {
 
     const savedReceipt = await this.receiptsRepository.create(receipt);
 
-    // Note: Items are not stored in database - only category summaries are saved
-    // Items are optional and will be ignored if provided
-
-    // 4. Return receipt with relations
-    const result = await this.receiptsRepository.findById(savedReceipt.id);
+    const result = await this.receiptsRepository.findById(savedReceipt.id, userId);
     if (!result) {
       throw new BadRequestException('Failed to create receipt');
     }

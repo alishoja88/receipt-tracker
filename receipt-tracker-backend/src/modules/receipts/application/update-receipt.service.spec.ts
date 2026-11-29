@@ -104,14 +104,10 @@ describe('UpdateReceiptService', () => {
       expect(updateData()).toEqual({ category: null, paymentMethod: null });
     });
 
-    it('should ignore line items because they are not stored', async () => {
-      await service.execute(
-        'receipt-id',
-        { total: 110, items: [{ name: 'Item 1', total: 110 }] },
-        userId,
-      );
+    it('should keep a subtotal and tax of 0', async () => {
+      await service.execute('receipt-id', { subtotal: 0, tax: 0 }, userId);
 
-      expect(Object.keys(updateData())).toEqual(['total']);
+      expect(updateData()).toEqual({ subtotal: 0, tax: 0 });
     });
 
     it('should throw NotFoundException and not update if the receipt is not found', async () => {

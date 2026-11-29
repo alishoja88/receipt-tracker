@@ -88,13 +88,13 @@ describe('CreateReceiptService', () => {
       );
     });
 
-    it('should return the receipt reloaded by id after saving', async () => {
+    it('should return the receipt reloaded by id and userId after saving', async () => {
       const reloaded: Receipt = { ...mockReceipt, rawOcrText: 'reloaded' };
       findById.mockResolvedValue(reloaded);
 
       const result = await service.execute(dto, userId);
 
-      expect(findById).toHaveBeenCalledWith('receipt-id');
+      expect(findById).toHaveBeenCalledWith('receipt-id', userId);
       expect(result).toBe(reloaded);
     });
 
@@ -120,11 +120,12 @@ describe('CreateReceiptService', () => {
       expect(createdReceipt().paymentMethod).toBeNull();
     });
 
-    it('should ignore line items because they are not stored', async () => {
-      await service.execute({ ...dto, items: [{ name: 'Item 1', total: 100 }] }, userId);
+    it('should keep a subtotal and tax of 0 instead of converting them to null', async () => {
+      await service.execute({ ...dto, subtotal: 0, tax: 0, total: 0 }, userId);
 
-      expect(create).toHaveBeenCalledTimes(1);
-      expect(createdReceipt()).not.toHaveProperty('items');
+      const receipt = createdReceipt();
+      expect(receipt.subtotal).toBe(0);
+      expect(receipt.tax).toBe(0);
     });
 
     it('should throw BadRequestException if the receipt cannot be reloaded', async () => {
