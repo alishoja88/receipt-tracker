@@ -1,30 +1,9 @@
-import {
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsDateString,
-  IsNumber,
-  IsArray,
-  ValidateNested,
-} from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsNotEmpty, IsOptional, IsString, IsDateString, IsNumber } from 'class-validator';
 
 export class CreateReceiptDto {
   @IsNotEmpty()
   @IsString()
   storeName: string;
-
-  @IsOptional()
-  @IsString()
-  storeAddress?: string;
-
-  @IsOptional()
-  @IsString()
-  storePhone?: string;
-
-  @IsOptional()
-  @IsString()
-  storeCategoryName?: string;
 
   @IsNotEmpty()
   @IsDateString()
@@ -49,20 +28,4 @@ export class CreateReceiptDto {
   @IsOptional()
   @IsString()
   paymentMethod?: string | null;
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateReceiptItemDto)
-  items?: CreateReceiptItemDto[];
-}
-
-export class CreateReceiptItemDto {
-  @IsNotEmpty()
-  @IsString()
-  name: string;
-
-  @IsNotEmpty()
-  @IsNumber()
-  total: number;
 }

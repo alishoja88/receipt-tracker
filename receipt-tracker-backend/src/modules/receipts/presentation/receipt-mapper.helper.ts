@@ -2,6 +2,17 @@ import { ReceiptResponseDto } from '../dto/receipt-response.dto';
 import { formatDateToISO } from '../../common/utils/date.util';
 
 /**
+ * Converts a nullable decimal column to a number, keeping 0 as 0.
+ * TypeORM returns decimal columns as strings.
+ */
+const toNullableNumber = (value: string | number | null | undefined): number | null => {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  return typeof value === 'number' ? value : parseFloat(value);
+};
+
+/**
  * Helper class for mapping Receipt entities to DTOs
  */
 export class ReceiptMapper {
@@ -21,8 +32,8 @@ export class ReceiptMapper {
       receiptDate: receiptDate, // Format as YYYY-MM-DD string to avoid timezone conversion
       category: receipt.category,
       paymentMethod: receipt.paymentMethod,
-      subtotal: receipt.subtotal ? parseFloat(receipt.subtotal) : null,
-      tax: receipt.tax ? parseFloat(receipt.tax) : null,
+      subtotal: toNullableNumber(receipt.subtotal),
+      tax: toNullableNumber(receipt.tax),
       total: parseFloat(receipt.total),
       status: receipt.status,
       needsReview: receipt.needsReview,
