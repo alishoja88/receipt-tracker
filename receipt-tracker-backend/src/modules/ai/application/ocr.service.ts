@@ -318,7 +318,7 @@ export class OcrService {
       );
 
       // Process image for better OCR
-      let processed = sharp(imageBuffer)
+      const processed = sharp(imageBuffer)
         // Auto-rotate based on EXIF orientation
         .rotate()
         // Resize if too large (max 3000px on longest side for optimal OCR)
