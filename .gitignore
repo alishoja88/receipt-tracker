@@ -38,6 +38,8 @@ Thumbs.db
 # Database
 *.sqlite
 *.db
+*.sql
+*.dump
 
 # Test coverage
 coverage/
