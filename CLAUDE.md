@@ -46,10 +46,12 @@ Frontend (`receipt-tracker-frontend/`):
 ## Known state (Nov 2026)
 
 - Both apps build.
-- Backend unit tests: 17 of 22 suites fail to compile. The specs still use old entity shapes (e.g. `receipts` on `Store`) from before the "SimplifyReceiptStructure" / "RemoveStoresAndCategoriesTables" migrations. `app.controller.spec.ts` is missing a `ConfigService` provider.
-- Frontend: there are no Vitest unit tests. Vitest picks up `e2e/example.spec.ts` (a Playwright file) and fails. Exclude `e2e/**` in `vitest.config.ts`.
-- There is no CI yet.
-- `STRUCTURE.md` is outdated.
+- Backend unit tests pass (15 suites).
+- Frontend: there are no Vitest unit tests yet. `vitest.config.ts` excludes `e2e/**` (Playwright) and sets `passWithNoTests`.
+- Lint has existing debt: about 244 errors in the backend, 58 in the frontend. `npm run lint` fails in both apps; backend `lint` is check-only, `lint:fix` applies fixes.
+- CI (`.github/workflows/ci.yml`) runs build and tests for both apps on every push and PR. Lint runs only on files changed since the base commit (`.github/scripts/lint-changed.sh`), so a PR fails if it touches a file that has lint errors, including ones that were already there.
+- The pre-commit hook (root `.husky/pre-commit`) runs lint-staged: Prettier on staged files only, no ESLint (until the lint debt is cleared).
+- `receipt-tracker-backend/STRUCTURE.md` is outdated (still lists the removed `stores` module and category entity).
 
 ## Rules
 
