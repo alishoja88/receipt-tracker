@@ -187,6 +187,37 @@ make test-frontend   # Run frontend tests
 
 ---
 
+## Roadmap
+
+ReceiptTrack is under active development. Planned work, roughly in order:
+
+### Now: foundation
+- [x] Remove legacy stores/categories code and fix the backend test suite (85 tests passing)
+- [x] User data isolation: removed a debug endpoint that exposed other users' receipts, and added a test that fails if any receipts endpoint can return another user's data
+- [x] Correct handling of zero amounts (subtotal/tax of 0 is no longer stored as null)
+- [x] Pre-commit hook formats only staged files (lint-staged)
+- [x] CI on every pull request (lint, build, tests)
+- [ ] Startup config validation and a complete `.env.example`
+- [ ] Dev-only login so the app can be run locally without Google OAuth
+- [ ] Health check endpoint
+
+### Next: mobile app
+- [ ] Monorepo layout (`apps/api`, `apps/web`, `apps/mobile`, `packages/shared`) with shared types and API client
+- [ ] Expo / React Native app: sign in, receipt list, receipt details
+- [ ] Camera capture with edge detection, cropping and compression before upload
+- [ ] Offline capture queue that syncs when back online
+- [ ] Push notification when AI processing finishes
+
+### Later: bank data and insights
+- [ ] Import bank transactions from CSV / OFX
+- [ ] Match receipts to bank transactions automatically, and flag transactions without a receipt
+- [ ] Bank connection via an aggregator (Plaid / Flinks) in sandbox mode
+- [ ] Line-item extraction from receipts
+- [ ] Budgets per category with alerts
+- [ ] GST/HST breakdown and tax-year export
+
+---
+
 ## About Me
 
 I'm Ali — a front-end focused developer specializing in React and TypeScript.
