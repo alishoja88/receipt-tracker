@@ -233,4 +233,4 @@ This project reflects how I think about building software — clean code, though
 
 ## License
 
-This project is built for educational and demonstration purposes.
+This project is released under the [MIT License](LICENSE).
